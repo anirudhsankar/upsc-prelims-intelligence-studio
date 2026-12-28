@@ -4,7 +4,10 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>UPSC Prelims Intelligence Studio (2015–2026)</title>
-  <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet" />
+<script src="https://cdn.tailwindcss.com"></script>
   <meta name="description" content="Interactive 12-year UPSC CSE Prelims GS Paper I & CSAT analysis studio (2015–2026): 1,200-question empirical patterns, current-affairs radar, and 40 concept clarity cards." />
   <meta name="theme-color" content="#2563eb" />
   <script>
@@ -19,59 +22,70 @@
   <style>
     :root {
       color-scheme: light;
-      --background: #f8fafc;
-      --foreground: #0f172a;
-      --card: #ffffff;
-      --border: #cbd5e1;
-      --card-border: #e2e8f0;
-      --primary: #2563eb;
-      --primary-foreground: #ffffff;
-      --muted-foreground: #475569;
-      --placeholder: #94a3b8;
-      --accent: #7c3aed;
-      --link: #1d4ed8;
-      --success: #059669;
-      --warning: #d97706;
-      --error: #dc2626;
-      --chart-1: #2563eb;
-      --chart-2: #059669;
-      --chart-3: #d97706;
-      --chart-4: #7c3aed;
-      --chart-5: #db2777;
-      --chart-6: #0891b2;
+      --background: #FAF9F6;
+      --foreground: #161614;
+      --card: #FFFFFF;
+      --border: #DFDBD2;
+      --card-border: #ECE9E2;
+      --primary: #E54826;
+      --primary-foreground: #FFFFFF;
+      --ink-cta: #18181B;
+      --ink-cta-fg: #FFFFFF;
+      --muted-foreground: #66635C;
+      --placeholder: #9C988F;
+      --accent: #18181B;
+      --link: #C83A1B;
+      --success: #15803D;
+      --warning: #C26D0A;
+      --error: #DC2626;
+      --chart-1: #E54826;
+      --chart-2: #18181B;
+      --chart-3: #D97706;
+      --chart-4: #15803D;
+      --chart-5: #2563EB;
+      --chart-6: #0D9488;
     }
     :root[data-theme="dark"] {
       color-scheme: dark;
-      --background: #0b1120;
-      --foreground: #e2e8f0;
-      --card: #111827;
-      --border: #334155;
-      --card-border: #1e293b;
-      --primary: #3b82f6;
-      --primary-foreground: #ffffff;
-      --muted-foreground: #94a3b8;
-      --placeholder: #64748b;
-      --accent: #a78bfa;
-      --link: #60a5fa;
-      --success: #10b981;
-      --warning: #f59e0b;
-      --error: #f87171;
-      --chart-1: #60a5fa;
-      --chart-2: #34d399;
-      --chart-3: #fbbf24;
-      --chart-4: #a78bfa;
-      --chart-5: #f472b6;
-      --chart-6: #22d3ee;
+      --background: #121210;
+      --foreground: #F2EFE9;
+      --card: #1A1917;
+      --border: #2E2C28;
+      --card-border: #252320;
+      --primary: #EE5A36;
+      --primary-foreground: #FFFFFF;
+      --ink-cta: #F2EFE9;
+      --ink-cta-fg: #121210;
+      --muted-foreground: #A09C94;
+      --placeholder: #6E6A63;
+      --accent: #F2EFE9;
+      --link: #F47A5B;
+      --success: #22C55E;
+      --warning: #F59E0B;
+      --error: #F87171;
+      --chart-1: #EE5A36;
+      --chart-2: #E2DFD7;
+      --chart-3: #FBBF24;
+      --chart-4: #34D399;
+      --chart-5: #60A5FA;
+      --chart-6: #2DD4BF;
     }
     * { box-sizing: border-box; }
     body {
       background: var(--background);
       color: var(--foreground);
-      font-family: ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+      font-family: "Inter", ui-sans-serif, system-ui, -apple-system, sans-serif;
       font-size: 14px;
       line-height: 1.5;
     }
+    .font-serif-display {
+      font-family: "Instrument Serif", Georgia, "Times New Roman", serif;
+    }
+    .font-mono {
+      font-family: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
+    }
     input::placeholder, textarea::placeholder { color: var(--placeholder); }
+    main h2 { font-family: "Instrument Serif", Georgia, serif; font-size: 1.5rem; font-weight: 400; letter-spacing: -0.01em; line-height: 1.15; }
     .tabular-nums { font-variant-numeric: tabular-nums; }
     .tab-strip::-webkit-scrollbar { height: 4px; }
     .tab-strip::-webkit-scrollbar-thumb { background: var(--border); border-radius: 999px; }
@@ -107,70 +121,227 @@
   </style>
 </head>
 <body class="bg-[var(--background)] text-[var(--foreground)] antialiased min-h-screen m-0 p-0">
-  <div id="app" class="max-w-7xl mx-auto px-3 sm:px-6 py-4 sm:py-6 space-y-5">
-
-    <!-- Header -->
-    <header class="bg-[var(--card)] border border-[var(--border)] rounded-xl p-4 sm:p-5">
-      <div class="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-4">
-        <div class="space-y-1 min-w-0">
-          <div class="flex flex-wrap items-center gap-2 text-xs text-[var(--muted-foreground)] font-medium tracking-wide uppercase">
-            <span>Civil Services Preliminary Exam</span>
-            <span aria-hidden="true">·</span>
-            <span class="tabular-nums">12-Year Window: 2015–2026</span>
-          </div>
-          <h1 class="text-xl sm:text-2xl font-bold tracking-tight text-[var(--foreground)]">
-            UPSC Prelims Intelligence Studio
-          </h1>
-          <p class="text-sm text-[var(--muted-foreground)] max-w-3xl">
-            Verified empirical analysis of all 1,200 real GS Paper I questions (2015–2026 official Set A booklets &amp; keys: 1,191 scored + 9 dropped), 800 CSAT questions, official cut-offs, repeat micro-topics, option-code hit rates, qualifier truth rates, and a copyright-safe 1,200-row metadata explorer.
-          </p>
-        </div>
-        <div class="flex flex-wrap sm:flex-nowrap items-center gap-2 shrink-0">
-          <button id="btn-theme" type="button" class="px-3 py-2 text-xs font-medium rounded-lg border border-[var(--border)] bg-[var(--background)] hover:border-[var(--primary)] text-[var(--foreground)] transition cursor-pointer" title="Toggle light/dark mode">
-            Theme
-          </button>
-          <button id="btn-methodology" class="px-3 py-2 text-xs font-medium rounded-lg border border-[var(--border)] bg-[var(--background)] hover:border-[var(--primary)] text-[var(--foreground)] transition cursor-pointer">
-            Data Scope &amp; Sources
-          </button>
-          <button id="btn-export-report" class="px-3 py-2 text-xs font-medium rounded-lg bg-[var(--primary)] text-[var(--primary-foreground)] hover:opacity-90 transition cursor-pointer">
-            Export Summary JSON
-          </button>
-        </div>
+  <!-- Top Editorial Navigation Bar -->
+  <header class="sticky top-0 z-40 bg-[var(--background)]/95 backdrop-blur border-b border-[var(--border)]">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 h-14 flex items-center justify-between gap-4">
+      <!-- Brand + INDIA Badge -->
+      <div class="flex items-center gap-2.5 shrink-0">
+        <svg class="w-6 h-6 text-[var(--foreground)]" viewBox="0 0 28 28" fill="none" aria-hidden="true">
+          <circle cx="19" cy="9" r="5.5" fill="var(--primary)"/>
+          <path d="M4 22V11l5-4 5 4v11M4 22h18M7.5 22v-7m3 7v-7m3 7v-7m4.5 7v-5" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/>
+        </svg>
+        <span class="font-bold tracking-tight text-sm sm:text-base text-[var(--foreground)]">UPSC Studio</span>
+        <span class="px-1.5 py-0.5 text-[10px] font-mono font-medium tracking-widest uppercase border border-[var(--border)] rounded text-[var(--muted-foreground)]">INDIA</span>
       </div>
 
-      <!-- Primary Navigation Tabs -->
-      <nav aria-label="Analysis views" class="mt-4 pt-3 border-t border-[var(--card-border)] flex overflow-x-auto tab-strip gap-1.5 pb-1">
-        <button data-tab="overview" class="nav-tab whitespace-nowrap px-3.5 py-2 text-xs sm:text-sm font-medium rounded-lg cursor-pointer transition">
-          Overview &amp; Trends
-        </button>
-        <button data-tab="empirical" class="nav-tab whitespace-nowrap px-3.5 py-2 text-xs sm:text-sm font-medium rounded-lg cursor-pointer transition">
-          1,200-Q Empirical Lab
-        </button>
-        <button data-tab="carel" class="nav-tab whitespace-nowrap px-3.5 py-2 text-xs sm:text-sm font-medium rounded-lg cursor-pointer transition">
-          CA Relevance Radar
-        </button>
-        <button data-tab="concepts" class="nav-tab whitespace-nowrap px-3.5 py-2 text-xs sm:text-sm font-medium rounded-lg cursor-pointer transition">
-          Concept Clarity (40)
-        </button>
-        <button data-tab="heatmap" class="nav-tab whitespace-nowrap px-3.5 py-2 text-xs sm:text-sm font-medium rounded-lg cursor-pointer transition">
-          Repeat Matrix &amp; Topics
-        </button>
-        <button data-tab="options" class="nav-tab whitespace-nowrap px-3.5 py-2 text-xs sm:text-sm font-medium rounded-lg cursor-pointer transition">
-          Repeated Options &amp; Traps
-        </button>
-        <button data-tab="pyqs" class="nav-tab whitespace-nowrap px-3.5 py-2 text-xs sm:text-sm font-medium rounded-lg cursor-pointer transition">
-          PYQ Explorer &amp; Quiz
-        </button>
-        <button data-tab="csat" class="nav-tab whitespace-nowrap px-3.5 py-2 text-xs sm:text-sm font-medium rounded-lg cursor-pointer transition">
-          Cut-Offs &amp; CSAT
-        </button>
-        <button data-tab="analyzer" class="nav-tab whitespace-nowrap px-3.5 py-2 text-xs sm:text-sm font-medium rounded-lg cursor-pointer transition">
-          Custom Paper Analyzer
-        </button>
+      <!-- Center Nav Links (scrollable on small screens) -->
+      <nav aria-label="Analysis views" class="flex items-center overflow-x-auto tab-strip gap-1 sm:gap-2 min-w-0 py-1">
+        <button data-tab="concepts" class="nav-tab whitespace-nowrap px-2.5 py-1.5 text-xs font-medium rounded cursor-pointer transition">Concepts (40)</button>
+        <button data-tab="carel" class="nav-tab whitespace-nowrap px-2.5 py-1.5 text-xs font-medium rounded cursor-pointer transition">CA Radar</button>
+        <button data-tab="empirical" class="nav-tab whitespace-nowrap px-2.5 py-1.5 text-xs font-medium rounded cursor-pointer transition">1,200-Q Lab</button>
+        <button data-tab="overview" class="nav-tab whitespace-nowrap px-2.5 py-1.5 text-xs font-medium rounded cursor-pointer transition">Trends</button>
+        <button data-tab="heatmap" class="nav-tab whitespace-nowrap px-2.5 py-1.5 text-xs font-medium rounded cursor-pointer transition">Repeat Matrix</button>
+        <button data-tab="options" class="nav-tab whitespace-nowrap px-2.5 py-1.5 text-xs font-medium rounded cursor-pointer transition">Option Traps</button>
+        <button data-tab="pyqs" class="nav-tab whitespace-nowrap px-2.5 py-1.5 text-xs font-medium rounded cursor-pointer transition">PYQ Quiz</button>
+        <button data-tab="csat" class="nav-tab whitespace-nowrap px-2.5 py-1.5 text-xs font-medium rounded cursor-pointer transition">Cut-Offs</button>
+        <button data-tab="analyzer" class="nav-tab whitespace-nowrap px-2.5 py-1.5 text-xs font-medium rounded cursor-pointer transition">Analyzer</button>
       </nav>
-    </header>
 
-    <!-- Collapsible Data Scope Banner -->
+      <!-- Right Controls -->
+      <div class="flex items-center gap-2 shrink-0">
+        <span class="hidden xl:inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full border border-[var(--border)] bg-[var(--card)] text-[11px] font-mono text-[var(--foreground)]">
+          <span class="w-1.5 h-1.5 rounded-full bg-[var(--success)]"></span> 1,200 Qs
+        </span>
+        <button id="btn-theme" type="button" class="px-2.5 py-1.5 text-xs font-medium rounded border border-[var(--border)] bg-[var(--card)] hover:border-[var(--foreground)] text-[var(--foreground)] transition cursor-pointer" title="Toggle light/dark mode">
+          Theme
+        </button>
+        <button id="btn-methodology" class="hidden sm:inline-flex px-2.5 py-1.5 text-xs font-medium rounded border border-[var(--border)] bg-[var(--card)] hover:border-[var(--foreground)] text-[var(--foreground)] transition cursor-pointer">
+          Sources
+        </button>
+        <button id="btn-export-report" class="px-3 py-1.5 text-xs font-medium rounded bg-[var(--ink-cta)] text-[var(--ink-cta-fg)] hover:opacity-90 transition cursor-pointer whitespace-nowrap">
+          Export JSON ↗
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- Editorial Hero Banner -->
+  <section class="border-b border-[var(--border)] bg-[var(--background)] overflow-hidden">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 pt-8 pb-6 lg:pt-10 lg:pb-8">
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-8 items-center">
+        <!-- Left Editorial Copy -->
+        <div class="lg:col-span-6 space-y-4">
+          <div class="inline-flex items-center gap-2 text-[11px] font-mono uppercase tracking-[0.14em] text-[var(--muted-foreground)]">
+            <svg class="w-3.5 h-3.5 text-[var(--primary)]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
+              <path d="M12 2v4m0 12v4M4.93 4.93l2.83 2.83m8.48 8.48l2.83 2.83M2 12h4m12 0h4M4.93 19.07l2.83-2.83m8.48-8.48l2.83-2.83"/>
+            </svg>
+            <span>Empirical PYQ Audits · 2015–2026</span>
+          </div>
+          <h1 class="font-serif-display text-4xl sm:text-5xl lg:text-[3.5rem] leading-[1.03] tracking-tight text-[var(--foreground)] font-normal">
+            Auditing 12 years<br />of UPSC Prelims,<br />
+            <span class="italic text-[var(--primary)]">in the open.</span>
+          </h1>
+          <p class="text-sm sm:text-base text-[var(--muted-foreground)] max-w-xl leading-relaxed">
+            Every GS Paper I question from 2015–2026 (1,200 real items) verified against official Set A keys—mapping repeat concepts, current-affairs triggers, option-code hit rates, and trap mechanics.
+          </p>
+          <div class="flex flex-wrap items-center gap-3 pt-1">
+            <button type="button" data-hero-jump="empirical" class="px-4 py-2.5 text-xs sm:text-sm font-medium rounded bg-[var(--ink-cta)] text-[var(--ink-cta-fg)] hover:opacity-90 transition cursor-pointer inline-flex items-center gap-2">
+              Explore 1,200 Qs <span aria-hidden="true">→</span>
+            </button>
+            <button type="button" data-hero-jump="concepts" class="px-4 py-2.5 text-xs sm:text-sm font-medium rounded border border-[var(--border)] bg-[var(--card)] hover:border-[var(--foreground)] text-[var(--foreground)] transition cursor-pointer inline-flex items-center gap-2">
+              Concept Clarity (40)
+            </button>
+          </div>
+        </div>
+
+        <!-- Right Bespoke Editorial Colonnade & Vermilion Sun SVG -->
+        <div class="lg:col-span-6 relative flex justify-center lg:justify-end">
+          <svg viewBox="0 0 640 310" class="w-full max-w-[600px] h-auto select-none" role="img" aria-label="Classical Indian colonnade beneath a vermilion sun with flying birds and the Indian flag">
+            <defs>
+              <pattern id="stipple" width="4" height="4" patternUnits="userSpaceOnUse">
+                <circle cx="1.2" cy="1.2" r="0.65" fill="var(--foreground)" opacity="0.22"/>
+              </pattern>
+              <linearGradient id="colShade" x1="0" y1="0" x2="1" y2="0">
+                <stop offset="0%" stop-color="var(--card)" />
+                <stop offset="55%" stop-color="var(--card-border)" />
+                <stop offset="100%" stop-color="var(--border)" />
+              </linearGradient>
+              <linearGradient id="fadeRight" x1="0" y1="0" x2="0" y2="1">
+                <stop offset="72%" stop-color="var(--background)" stop-opacity="0"/>
+                <stop offset="100%" stop-color="var(--background)" stop-opacity="1"/>
+              </linearGradient>
+            </defs>
+
+            <!-- Subtle orbital dashed arcs & crosshairs -->
+            <circle cx="385" cy="135" r="118" fill="none" stroke="var(--foreground)" stroke-opacity="0.16" stroke-dasharray="2 5" />
+            <circle cx="385" cy="135" r="152" fill="none" stroke="var(--foreground)" stroke-opacity="0.1" stroke-dasharray="2 6" />
+            <g stroke="var(--foreground)" stroke-opacity="0.38" stroke-width="1.2">
+              <path d="M385 12v10M380 17h10" />
+              <path d="M510 58v8M506 62h8" />
+              <path d="M242 108v8M238 112h8" />
+            </g>
+
+            <!-- Vermilion Sun Orb -->
+            <circle cx="385" cy="128" r="84" fill="var(--primary)" />
+            <circle cx="385" cy="128" r="84" fill="url(#stipple)" opacity="0.28" />
+
+            <!-- Soaring Birds -->
+            <g fill="var(--foreground)" opacity="0.88">
+              <path d="M214 68c6-3 11 0 15 4 4-4 9-7 15-4-6 1-10 4-15 8-5-4-9-7-15-8z"/>
+              <path d="M250 86c4-2 8 0 10 3 3-3 6-4 10-3-4 1-7 3-10 6-3-3-6-5-10-6z"/>
+              <path d="M276 74c5-2 8 0 11 3 3-3 7-5 11-3-4 1-8 3-11 6-3-3-6-5-11-6z"/>
+              <path d="M294 96c4-2 7 0 9 2 2-2 5-4 9-2-3 1-6 2-9 5-3-3-6-4-9-5z"/>
+              <path d="M312 88c3-1.5 6 0 8 2 2-2 5-3.5 8-2-3 .8-5.5 2-8 4.5-2.5-2.5-5-3.7-8-4.5z"/>
+            </g>
+
+            <!-- Flagpole & Indian Tricolor -->
+            <line x1="426" y1="62" x2="426" y2="152" stroke="var(--foreground)" stroke-width="2.2" />
+            <g transform="translate(427,65)">
+              <path d="M0 0c12-3 22 4 34 0v9c-12 4-22-3-34 0z" fill="#FF9933"/>
+              <path d="M0 9c12-3 22 4 34 0v9c-12 4-22-3-34 0z" fill="#FFFFFF"/>
+              <path d="M0 18c12-3 22 4 34 0v9c-12 4-22-3-34 0z" fill="#138808"/>
+              <circle cx="17" cy="13.5" r="3.4" fill="none" stroke="#000080" stroke-width="0.9"/>
+              <path d="M0 0c12-3 22 4 34 0v27c-12 4-22-3-34 0z" fill="none" stroke="var(--foreground)" stroke-opacity="0.35" stroke-width="0.7"/>
+            </g>
+
+            <!-- Curved Classical Colonnade / Cornice -->
+            <path d="M62 212 Q350 132 628 164 L628 186 Q350 154 62 234 Z" fill="url(#colShade)" stroke="var(--foreground)" stroke-width="1.3"/>
+            <path d="M62 204 Q350 124 628 156 L628 164 Q350 132 62 212 Z" fill="var(--card)" stroke="var(--foreground)" stroke-width="1.1"/>
+            <path d="M74 224 Q350 148 624 178" fill="none" stroke="var(--foreground)" stroke-opacity="0.45" stroke-width="0.9" stroke-dasharray="3 4"/>
+
+            <!-- Back Inner Wall & Arched Windows -->
+            <path d="M72 234 Q350 156 626 186 L626 286 L72 286 Z" fill="var(--background)" stroke="var(--foreground)" stroke-opacity="0.35" stroke-width="1"/>
+            <g fill="var(--foreground)" fill-opacity="0.18" stroke="var(--foreground)" stroke-opacity="0.55" stroke-width="0.9">
+              <path d="M128 286v-44a12 12 0 0 1 24 0v44z"/>
+              <path d="M196 286v-52a13 13 0 0 1 26 0v52z"/>
+              <path d="M268 286v-60a14 14 0 0 1 28 0v60z"/>
+              <path d="M342 286v-64a14 14 0 0 1 28 0v64z"/>
+              <path d="M416 286v-64a14 14 0 0 1 28 0v64z"/>
+              <path d="M490 286v-62a14 14 0 0 1 28 0v62z"/>
+              <path d="M562 286v-58a13 13 0 0 1 26 0v58z"/>
+            </g>
+
+            <!-- 11 Fluted Classical Columns -->
+            <g stroke="var(--foreground)" stroke-width="1.1">
+              <g transform="translate(88,225)"><rect x="0" y="0" width="14" height="62" fill="url(#colShade)"/><rect x="-2" y="-3" width="18" height="4" fill="var(--card)"/></g>
+              <g transform="translate(136,210)"><rect x="0" y="0" width="16" height="77" fill="url(#colShade)"/><rect x="-2" y="-4" width="20" height="5" fill="var(--card)"/></g>
+              <g transform="translate(186,196)"><rect x="0" y="0" width="17" height="91" fill="url(#colShade)"/><rect x="-2" y="-4" width="21" height="5" fill="var(--card)"/></g>
+              <g transform="translate(238,184)"><rect x="0" y="0" width="18" height="103" fill="url(#colShade)"/><rect x="-2" y="-4" width="22" height="5" fill="var(--card)"/></g>
+              <g transform="translate(292,175)"><rect x="0" y="0" width="19" height="112" fill="url(#colShade)"/><rect x="-2" y="-4" width="23" height="5" fill="var(--card)"/></g>
+              <g transform="translate(348,169)"><rect x="0" y="0" width="20" height="118" fill="url(#colShade)"/><rect x="-2" y="-4" width="24" height="5" fill="var(--card)"/></g>
+              <g transform="translate(404,166)"><rect x="0" y="0" width="20" height="121" fill="url(#colShade)"/><rect x="-2" y="-4" width="24" height="5" fill="var(--card)"/></g>
+              <g transform="translate(460,167)"><rect x="0" y="0" width="20" height="120" fill="url(#colShade)"/><rect x="-2" y="-4" width="24" height="5" fill="var(--card)"/></g>
+              <g transform="translate(516,170)"><rect x="0" y="0" width="19" height="117" fill="url(#colShade)"/><rect x="-2" y="-4" width="23" height="5" fill="var(--card)"/></g>
+              <g transform="translate(570,175)"><rect x="0" y="0" width="19" height="112" fill="url(#colShade)"/><rect x="-2" y="-4" width="23" height="5" fill="var(--card)"/></g>
+            </g>
+
+            <!-- Stipple Engraving Texture Overlay & Ground Steps -->
+            <path d="M72 168 L628 168 L628 292 L72 292 Z" fill="url(#stipple)" opacity="0.55" pointer-events="none"/>
+            <g stroke="var(--foreground)" stroke-opacity="0.55" stroke-width="1">
+              <line x1="56" y1="287" x2="630" y2="287" />
+              <line x1="48" y1="293" x2="632" y2="293" />
+              <line x1="40" y1="299" x2="634" y2="299" />
+            </g>
+            <rect x="0" y="275" width="640" height="35" fill="url(#fadeRight)" pointer-events="none"/>
+          </svg>
+        </div>
+      </div>
+    </div>
+
+    <!-- 6-Column Hairline KPI Ribbon -->
+    <div class="border-t border-[var(--border)] bg-[var(--card)]/70">
+      <div class="max-w-7xl mx-auto px-4 sm:px-6">
+        <div class="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-6 divide-y md:divide-y-0 md:divide-x divide-[var(--border)]">
+          <div class="py-3.5 px-3 flex items-center gap-2.5">
+            <span class="text-[var(--primary)] font-mono text-sm">≡</span>
+            <div>
+              <div class="text-lg sm:text-xl font-bold tabular-nums tracking-tight leading-none">1,200</div>
+              <div class="text-[11px] text-[var(--muted-foreground)] mt-1">GS-I Qs audited</div>
+            </div>
+          </div>
+          <div class="py-3.5 px-3 flex items-center gap-2.5">
+            <span class="text-[var(--primary)] font-mono text-sm">✓</span>
+            <div>
+              <div class="text-lg sm:text-xl font-bold tabular-nums tracking-tight leading-none">1,191</div>
+              <div class="text-[11px] text-[var(--muted-foreground)] mt-1">Scored (9 dropped)</div>
+            </div>
+          </div>
+          <div class="py-3.5 px-3 flex items-center gap-2.5">
+            <span class="text-[var(--primary)] font-mono text-sm">↗</span>
+            <div>
+              <div class="text-lg sm:text-xl font-bold tabular-nums tracking-tight leading-none">+62.8%</div>
+              <div class="text-[11px] text-[var(--muted-foreground)] mt-1">Reading-load surge</div>
+            </div>
+          </div>
+          <div class="py-3.5 px-3 flex items-center gap-2.5">
+            <span class="text-[var(--primary)] font-mono text-sm">◫</span>
+            <div>
+              <div class="text-lg sm:text-xl font-bold tabular-nums tracking-tight leading-none">40</div>
+              <div class="text-[11px] text-[var(--muted-foreground)] mt-1">Concept clarity cards</div>
+            </div>
+          </div>
+          <div class="py-3.5 px-3 flex items-center gap-2.5">
+            <span class="text-[var(--primary)] font-mono text-sm">◎</span>
+            <div>
+              <div class="text-lg sm:text-xl font-bold tabular-nums tracking-tight leading-none">32.3%</div>
+              <div class="text-[11px] text-[var(--muted-foreground)] mt-1">Active CA (48% in '26)</div>
+            </div>
+          </div>
+          <div class="py-3.5 px-3 flex items-center gap-2.5">
+            <span class="text-[var(--primary)] font-mono text-sm">◷</span>
+            <div>
+              <div class="text-lg sm:text-xl font-bold tabular-nums tracking-tight leading-none">12 yrs</div>
+              <div class="text-[11px] text-[var(--muted-foreground)] mt-1">2015–2026 Series A</div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <div id="app" class="max-w-7xl mx-auto px-4 sm:px-6 py-6 space-y-6">
+
+<!-- Collapsible Data Scope Banner -->
     <section id="methodology-panel" class="hidden bg-[var(--card)] border border-[var(--border)] rounded-xl p-4 sm:p-5 text-xs sm:text-sm space-y-3 fade-in">
       <div class="flex items-start justify-between gap-3">
         <h2 class="font-semibold text-[var(--foreground)]">Verified Data Coverage &amp; Transparency Note</h2>
@@ -1010,11 +1181,12 @@
     function setActiveTabUI() {
       document.querySelectorAll(".nav-tab").forEach(btn => {
         const isActive = btn.dataset.tab === state.activeTab;
-        btn.className = "nav-tab whitespace-nowrap px-3.5 py-2 text-xs sm:text-sm font-medium rounded-lg cursor-pointer transition " +
+        btn.className = "nav-tab whitespace-nowrap px-2.5 py-1.5 text-xs font-medium rounded cursor-pointer transition " +
           (isActive
-            ? "bg-[var(--primary)] text-[var(--primary-foreground)] shadow-sm"
-            : "text-[var(--muted-foreground)] hover:text-[var(--foreground)] hover:bg-[var(--background)]");
+            ? "bg-[var(--ink-cta)] text-[var(--ink-cta-fg)]"
+            : "text-[var(--muted-foreground)] hover:text-[var(--foreground)] hover:bg-[var(--card)]");
       });
+    });
     }
 
     function exportSummaryJSON() {
@@ -3154,6 +3326,7 @@
     el("btn-methodology").addEventListener("click", () => el("methodology-panel").classList.toggle("hidden"));
     el("btn-close-methodology").addEventListener("click", () => el("methodology-panel").classList.add("hidden"));
     el("btn-export-report").addEventListener("click", exportSummaryJSON);
+    document.querySelectorAll("[data-hero-jump]").forEach(b => b.addEventListener("click", () => { state.activeTab = b.dataset.heroJump; render(); document.getElementById("view-container")?.scrollIntoView({ behavior: "smooth" }); }));
     (function(){
       const bt = el("btn-theme");
       if (!bt) return;
