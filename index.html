@@ -123,48 +123,51 @@
 <body class="bg-[var(--background)] text-[var(--foreground)] antialiased min-h-screen m-0 p-0">
   <!-- Top Editorial Navigation Bar -->
   <header class="sticky top-0 z-40 bg-[var(--background)]/95 backdrop-blur border-b border-[var(--border)]">
-    <div class="max-w-7xl mx-auto px-4 sm:px-6 h-14 flex items-center justify-between gap-4">
-      <!-- Brand + INDIA Badge -->
-      <div class="flex items-center gap-2.5 shrink-0">
-        <svg class="w-6 h-6 text-[var(--foreground)]" viewBox="0 0 28 28" fill="none" aria-hidden="true">
-          <circle cx="19" cy="9" r="5.5" fill="var(--primary)"/>
-          <path d="M4 22V11l5-4 5 4v11M4 22h18M7.5 22v-7m3 7v-7m3 7v-7m4.5 7v-5" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/>
-        </svg>
-        <span class="font-bold tracking-tight text-sm sm:text-base text-[var(--foreground)]">UPSC Studio</span>
-        <span class="px-1.5 py-0.5 text-[10px] font-mono font-medium tracking-widest uppercase border border-[var(--border)] rounded text-[var(--muted-foreground)]">INDIA</span>
+    <div class="max-w-7xl mx-auto px-4 sm:px-6">
+      <!-- Top Row: Brand + Controls -->
+      <div class="h-14 flex items-center justify-between gap-4">
+        <!-- Brand + INDIA Badge -->
+        <div class="flex items-center gap-2.5 shrink-0">
+          <svg class="w-6 h-6 text-[var(--foreground)]" viewBox="0 0 28 28" fill="none" aria-hidden="true">
+            <circle cx="19" cy="9" r="5.5" fill="var(--primary)"/>
+            <path d="M4 22V11l5-4 5 4v11M4 22h18M7.5 22v-7m3 7v-7m3 7v-7m4.5 7v-5" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/>
+          </svg>
+          <span class="font-bold tracking-tight text-sm sm:text-base text-[var(--foreground)]">UPSC Studio</span>
+          <span class="px-1.5 py-0.5 text-[10px] font-mono font-medium tracking-widest uppercase border border-[var(--border)] rounded text-[var(--muted-foreground)]">INDIA</span>
+        </div>
+
+        <!-- Right Controls -->
+        <div class="flex items-center gap-2 shrink-0">
+          <span class="hidden md:inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full border border-[var(--border)] bg-[var(--card)] text-[11px] font-mono text-[var(--foreground)]">
+            <span class="w-1.5 h-1.5 rounded-full bg-[var(--success)]"></span> 1,200 Prelims · 867 Mains
+          </span>
+          <button id="btn-theme" type="button" class="px-2.5 py-1.5 text-xs font-medium rounded border border-[var(--border)] bg-[var(--card)] hover:border-[var(--foreground)] text-[var(--foreground)] transition cursor-pointer" title="Toggle light/dark mode">
+            Theme
+          </button>
+          <button id="btn-methodology" class="hidden sm:inline-flex px-2.5 py-1.5 text-xs font-medium rounded border border-[var(--border)] bg-[var(--card)] hover:border-[var(--foreground)] text-[var(--foreground)] transition cursor-pointer">
+            Sources
+          </button>
+          <button id="btn-export-report" class="px-3 py-1.5 text-xs font-medium rounded bg-[var(--ink-cta)] text-[var(--ink-cta-fg)] hover:opacity-90 transition cursor-pointer whitespace-nowrap">
+            Export JSON ↗
+          </button>
+        </div>
       </div>
 
-      <!-- Center Nav Links (scrollable on small screens) -->
-      <nav aria-label="Analysis views" class="flex items-center overflow-x-auto tab-strip gap-1 sm:gap-2 min-w-0 py-1">
-                <button data-tab="mains10yr" class="nav-tab px-3 py-1.5 rounded-lg text-xs font-medium whitespace-nowrap cursor-pointer transition">Mains (10-Yr)</button>
-        <button data-tab="mainsnotes" class="nav-tab px-3 py-1.5 rounded-lg text-xs font-medium whitespace-nowrap cursor-pointer transition">Mains Notes (30)</button>
-<button data-tab="topics150" class="nav-tab whitespace-nowrap px-2.5 py-1.5 text-xs font-medium rounded cursor-pointer transition">150 Topics (2027)</button>
-        <button data-tab="concepts" class="nav-tab whitespace-nowrap px-2.5 py-1.5 text-xs font-medium rounded cursor-pointer transition">Concepts (40)</button>
-        <button data-tab="carel" class="nav-tab whitespace-nowrap px-2.5 py-1.5 text-xs font-medium rounded cursor-pointer transition">CA Radar</button>
-        <button data-tab="empirical" class="nav-tab whitespace-nowrap px-2.5 py-1.5 text-xs font-medium rounded cursor-pointer transition">1,200-Q Lab</button>
-        <button data-tab="overview" class="nav-tab whitespace-nowrap px-2.5 py-1.5 text-xs font-medium rounded cursor-pointer transition">Trends</button>
-        <button data-tab="heatmap" class="nav-tab whitespace-nowrap px-2.5 py-1.5 text-xs font-medium rounded cursor-pointer transition">Repeat Matrix</button>
-        <button data-tab="options" class="nav-tab whitespace-nowrap px-2.5 py-1.5 text-xs font-medium rounded cursor-pointer transition">Option Traps</button>
-        <button data-tab="pyqs" class="nav-tab whitespace-nowrap px-2.5 py-1.5 text-xs font-medium rounded cursor-pointer transition">PYQ Quiz</button>
-        <button data-tab="csat" class="nav-tab whitespace-nowrap px-2.5 py-1.5 text-xs font-medium rounded cursor-pointer transition">Cut-Offs</button>
-        <button data-tab="analyzer" class="nav-tab whitespace-nowrap px-2.5 py-1.5 text-xs font-medium rounded cursor-pointer transition">Analyzer</button>
+      <!-- Second Row: All 12 Tabs Visible (No Horizontal Scroll) -->
+      <nav aria-label="Analysis views" class="flex flex-wrap items-center gap-1 sm:gap-1.5 py-2 border-t border-[var(--border)]/70">
+        <button data-tab="mains10yr" class="nav-tab whitespace-nowrap px-2.5 py-1.5 text-xs font-medium rounded-md cursor-pointer transition">Mains (10-Yr)</button>
+        <button data-tab="mainsnotes" class="nav-tab whitespace-nowrap px-2.5 py-1.5 text-xs font-medium rounded-md cursor-pointer transition">Mains Notes (30)</button>
+        <button data-tab="topics150" class="nav-tab whitespace-nowrap px-2.5 py-1.5 text-xs font-medium rounded-md cursor-pointer transition">150 Topics (2027)</button>
+        <button data-tab="concepts" class="nav-tab whitespace-nowrap px-2.5 py-1.5 text-xs font-medium rounded-md cursor-pointer transition">Concepts (40)</button>
+        <button data-tab="carel" class="nav-tab whitespace-nowrap px-2.5 py-1.5 text-xs font-medium rounded-md cursor-pointer transition">CA Radar</button>
+        <button data-tab="empirical" class="nav-tab whitespace-nowrap px-2.5 py-1.5 text-xs font-medium rounded-md cursor-pointer transition">1,200-Q Lab</button>
+        <button data-tab="overview" class="nav-tab whitespace-nowrap px-2.5 py-1.5 text-xs font-medium rounded-md cursor-pointer transition">Trends</button>
+        <button data-tab="heatmap" class="nav-tab whitespace-nowrap px-2.5 py-1.5 text-xs font-medium rounded-md cursor-pointer transition">Repeat Matrix</button>
+        <button data-tab="options" class="nav-tab whitespace-nowrap px-2.5 py-1.5 text-xs font-medium rounded-md cursor-pointer transition">Option Traps</button>
+        <button data-tab="pyqs" class="nav-tab whitespace-nowrap px-2.5 py-1.5 text-xs font-medium rounded-md cursor-pointer transition">PYQ Quiz</button>
+        <button data-tab="csat" class="nav-tab whitespace-nowrap px-2.5 py-1.5 text-xs font-medium rounded-md cursor-pointer transition">Cut-Offs</button>
+        <button data-tab="analyzer" class="nav-tab whitespace-nowrap px-2.5 py-1.5 text-xs font-medium rounded-md cursor-pointer transition">Analyzer</button>
       </nav>
-
-      <!-- Right Controls -->
-      <div class="flex items-center gap-2 shrink-0">
-        <span class="hidden xl:inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full border border-[var(--border)] bg-[var(--card)] text-[11px] font-mono text-[var(--foreground)]">
-          <span class="w-1.5 h-1.5 rounded-full bg-[var(--success)]"></span> 1,200 Qs
-        </span>
-        <button id="btn-theme" type="button" class="px-2.5 py-1.5 text-xs font-medium rounded border border-[var(--border)] bg-[var(--card)] hover:border-[var(--foreground)] text-[var(--foreground)] transition cursor-pointer" title="Toggle light/dark mode">
-          Theme
-        </button>
-        <button id="btn-methodology" class="hidden sm:inline-flex px-2.5 py-1.5 text-xs font-medium rounded border border-[var(--border)] bg-[var(--card)] hover:border-[var(--foreground)] text-[var(--foreground)] transition cursor-pointer">
-          Sources
-        </button>
-        <button id="btn-export-report" class="px-3 py-1.5 text-xs font-medium rounded bg-[var(--ink-cta)] text-[var(--ink-cta-fg)] hover:opacity-90 transition cursor-pointer whitespace-nowrap">
-          Export JSON ↗
-        </button>
-      </div>
     </div>
   </header>
 
