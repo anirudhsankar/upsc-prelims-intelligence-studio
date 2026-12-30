@@ -3731,97 +3731,307 @@
       return _mainsKeyMapCache;
     }
 
-    function renderLinkedPyqDrawerInner(linksObj, defaultPrefer) {
-      if (!linksObj) return "";
-      const pKeys = linksObj.p || [];
-      const mKeys = linksObj.m || [];
-      if (!pKeys.length && !mKeys.length) return "";
+    // =========================================================================
+    // SLIDE-OVER PYQ PRACTICE STUDIO PANEL (ZERO-CLUTTER UX)
+    // =========================================================================
+    let _pyqSheetState = {
+      open: false,
+      scope: "concepts",
+      id: "",
+      tab: "prelims",
+      yearFilter: "ALL",
+      showKeys: false,
+      mainsExpandAll: false,
+      answers: {}, // key "year|qno" -> "A"|"B"|"C"|"D"
+    };
+
+    function _getPyqSheetList(scope) {
+      if (scope === "concepts") return CONCEPTS_40.map(c => ({ id: String(c.id), title: c.title, badge: c.pillar, links: CONCEPT_PYQ_LINKS[c.id] }));
+      if (scope === "notes") return MAINS_NOTES_DATA.map(n => ({ id: String(n.id), title: n.title, badge: n.tag, links: MAINS_NOTE_PYQ_LINKS[String(n.id)] }));
+      return MICROTHEMES_12_ATLAS.map(m => ({ id: String(m.id), title: m.title, badge: m.paper, links: MICROTHEME_PYQ_LINKS[String(m.id)] }));
+    }
+
+    function _ensurePyqSheetDOM() {
+      let root = document.getElementById("pyq-sheet-root");
+      if (!root) {
+        root = document.createElement("div");
+        root.id = "pyq-sheet-root";
+        if (document.body && document.body.appendChild) document.body.appendChild(root);
+      }
+      return root;
+    }
+
+    function closePyqSheet() {
+      _pyqSheetState.open = false;
+      const root = document.getElementById("pyq-sheet-root");
+      if (root) root.innerHTML = "";
+      if (document.body && document.body.style) document.body.style.overflow = "";
+    }
+
+    function openPyqSheet(scope, id, preferTab) {
+      _pyqSheetState.open = true;
+      _pyqSheetState.scope = scope;
+      _pyqSheetState.id = String(id);
+      _pyqSheetState.yearFilter = "ALL";
+      _pyqSheetState.mainsExpandAll = false;
+      const list = _getPyqSheetList(scope);
+      const item = list.find(x => x.id === String(id));
+      const pCount = (item && item.links && item.links.p ? item.links.p.length : 0);
+      const mCount = (item && item.links && item.links.m ? item.links.m.length : 0);
+      if (preferTab === "mains" && mCount > 0) _pyqSheetState.tab = "mains";
+      else if (preferTab === "prelims" && pCount > 0) _pyqSheetState.tab = "prelims";
+      else _pyqSheetState.tab = mCount > 0 ? "mains" : "prelims";
+      renderPyqSheet();
+      if (document.body && document.body.style) document.body.style.overflow = "hidden";
+    }
+
+    function renderPyqSheetHTML() {
+      if (!_pyqSheetState.open) return "";
+      const list = _getPyqSheetList(_pyqSheetState.scope);
+      const idx = list.findIndex(x => x.id === _pyqSheetState.id);
+      if (idx === -1) return "";
+      const item = list[idx];
+      const prevItem = idx > 0 ? list[idx - 1] : null;
+      const nextItem = idx < list.length - 1 ? list[idx + 1] : null;
+      const pKeysAll = (item.links && item.links.p) || [];
+      const mKeysAll = (item.links && item.links.m) || [];
       const metaMap = getMetaKeyMap();
       const mainsMap = getMainsKeyMap();
-      const showKeys = !!state.linkedShowKeys;
 
-      const pBlock = pKeys.length ? `
-        <div class="space-y-2">
-          <div class="flex flex-wrap items-center justify-between gap-2">
-            <div class="text-[11px] font-bold uppercase tracking-wider text-[var(--primary)]">Previous UPSC Prelims Questions (${pKeys.length})</div>
-            <button type="button" data-linked-toggle-keys="1" class="px-2 py-0.5 rounded border border-[var(--border)] bg-[var(--card)] hover:border-[var(--primary)] text-[10px] font-medium cursor-pointer">${showKeys ? "Hide Keys (Test Mode)" : "Show Official Keys"}</button>
+      const activeTab = _pyqSheetState.tab;
+      const activeKeys = activeTab === "prelims" ? pKeysAll : mKeysAll;
+      const allYears = [...new Set(activeKeys.map(k => activeTab === "prelims" ? k.split("|")[0] : k.split("|")[1]))].sort((a, b) => Number(b) - Number(a));
+      const yrFilter = _pyqSheetState.yearFilter;
+      const pKeys = yrFilter === "ALL" ? pKeysAll : pKeysAll.filter(k => k.split("|")[0] === yrFilter);
+      const mKeys = yrFilter === "ALL" ? mKeysAll : mKeysAll.filter(k => k.split("|")[1] === yrFilter);
+
+      // Compute live quiz score for this concept's Prelims Qs
+      let answered = 0, correct = 0;
+      pKeysAll.forEach(k => {
+        const picked = _pyqSheetState.answers[k];
+        const key = (metaMap[k] || [])[2];
+        if (picked && key && key !== "DROPPED") {
+          answered++;
+          if (picked === key) correct++;
+        }
+      });
+
+      const bodyHTML = activeTab === "prelims" ? `
+        <div class="flex flex-wrap items-center justify-between gap-2 pb-3 border-b border-[var(--border)]">
+          <div class="flex flex-wrap items-center gap-2 text-xs">
+            <span class="px-2.5 py-1 rounded-full bg-[var(--background)] border border-[var(--border)] font-mono font-semibold">
+              Score: <span class="text-[var(--success)]">${correct}</span>/${answered} attempted
+            </span>
+            <button type="button" id="pyq-sheet-reveal" class="px-2.5 py-1 rounded-lg border border-[var(--border)] bg-[var(--background)] hover:border-[var(--primary)] font-medium cursor-pointer transition">
+              ${_pyqSheetState.showKeys ? "Hide Answer Keys" : "Reveal All Keys"}
+            </button>
+            ${answered > 0 ? `<button type="button" id="pyq-sheet-reset" class="px-2.5 py-1 rounded-lg border border-[var(--border)] bg-[var(--background)] hover:border-[var(--error)] text-[var(--muted-foreground)] hover:text-[var(--error)] cursor-pointer transition">Reset</button>` : ""}
           </div>
-          <div class="space-y-2 max-h-[420px] overflow-y-auto pr-1">
-            ${pKeys.map(k => {
-              const qObj = Q1200_FULL[k];
-              if (!qObj) return "";
-              const meta = metaMap[k] || [];
-              const [yr, qno] = k.split("|");
-              const ansKey = meta[2] || "";
-              const stmts = qObj[1] || [];
-              const opts = [
-                { k: "A", l: "a", t: qObj[2] },
-                { k: "B", l: "b", t: qObj[3] },
-                { k: "C", l: "c", t: qObj[4] },
-                { k: "D", l: "d", t: qObj[5] },
-              ];
-              return `
-                <div class="p-2.5 rounded-lg bg-[var(--background)] border border-[var(--border)] space-y-1.5 text-xs">
-                  <div class="flex flex-wrap items-center gap-1.5 text-[10px]">
-                    <span class="px-1.5 py-0.5 rounded font-mono font-semibold bg-[var(--card)] border border-[var(--border)]">Prelims ${yr} Q${qno}</span>
-                    ${showKeys && ansKey ? `<span class="px-1.5 py-0.5 rounded font-mono font-bold ${ansKey === 'DROPPED' ? 'bg-red-500/15 text-[var(--error)]' : 'bg-emerald-500/15 text-emerald-700 dark:text-emerald-300'}">Key: ${esc(ansKey)}</span>` : ""}
-                    ${meta[3] ? `<span class="px-1.5 py-0.5 rounded bg-[var(--card)] border border-[var(--border)] text-[var(--muted-foreground)]">${esc(meta[3])}</span>` : ""}
-                    ${meta[5] ? `<span class="px-1.5 py-0.5 rounded bg-[var(--card)] border border-[var(--border)] text-[var(--muted-foreground)]">${esc(meta[5])}</span>` : ""}
-                  </div>
-                  <p class="font-medium leading-snug">${esc(qObj[0])}</p>
-                  ${stmts.length ? `<div class="pl-2.5 border-l-2 border-[var(--border)] space-y-0.5 text-[11px]">${stmts.map(s => `<p>${esc(s)}</p>`).join("")}</div>` : ""}
-                  <div class="grid grid-cols-1 sm:grid-cols-2 gap-1 text-[11px]">
-                    ${opts.map(o => {
-                      const hit = showKeys && ansKey === o.k;
-                      return `<div class="px-2 py-1 rounded border ${hit ? 'border-emerald-500 bg-emerald-500/10 font-medium' : 'border-[var(--border)] bg-[var(--card)]'} flex gap-1.5"><span class="font-mono font-semibold shrink-0">(${o.l})</span><span>${esc(o.t)}</span></div>`;
-                    }).join("")}
-                  </div>
-                </div>
-              `;
-            }).join("")}
-          </div>
+          <span class="text-[11px] text-[var(--muted-foreground)]">Tap any option to self-test</span>
         </div>
-      ` : "";
 
-      const mBlock = mKeys.length ? `
-        <div class="space-y-2">
-          <div class="text-[11px] font-bold uppercase tracking-wider text-[var(--primary)]">Previous UPSC Mains Questions (${mKeys.length})</div>
-          <div class="space-y-2 max-h-[420px] overflow-y-auto pr-1">
-            ${mKeys.map(k => {
-              const m = mainsMap[k];
-              if (!m) return "";
-              const a = m.answer;
-              return `
-                <div class="p-2.5 rounded-lg bg-[var(--background)] border border-[var(--border)] space-y-1.5 text-xs">
-                  <div class="flex flex-wrap items-center gap-1.5 text-[10px]">
-                    <span class="px-1.5 py-0.5 rounded font-mono font-semibold bg-[var(--card)] border border-[var(--border)]">${esc(m.paper)} ${m.year} Q${esc(m.qno)}</span>
-                    <span class="px-1.5 py-0.5 rounded bg-[var(--card)] border border-[var(--border)]">${m.marks}m · ${m.words}w</span>
-                    <span class="px-1.5 py-0.5 rounded bg-[var(--card)] border border-[var(--border)] text-[var(--primary)]">${esc(m.subject)}</span>
+        ${allYears.length > 1 ? `
+          <div class="flex flex-wrap gap-1 py-2">
+            <button type="button" data-sheet-yr="ALL" class="px-2 py-0.5 rounded-full text-[11px] border cursor-pointer ${yrFilter === 'ALL' ? 'bg-[var(--primary)] text-[var(--primary-foreground)] border-[var(--primary)]' : 'bg-[var(--background)] border-[var(--border)] text-[var(--muted-foreground)]'}">All yrs</button>
+            ${allYears.map(y => `<button type="button" data-sheet-yr="${y}" class="px-2 py-0.5 rounded-full text-[11px] font-mono border cursor-pointer ${yrFilter === y ? 'bg-[var(--primary)] text-[var(--primary-foreground)] border-[var(--primary)]' : 'bg-[var(--background)] border-[var(--border)] text-[var(--muted-foreground)]'}">${y}</button>`).join("")}
+          </div>
+        ` : ""}
+
+        <div class="space-y-3.5 pt-2">
+          ${pKeys.map((k, i) => {
+            const qObj = Q1200_FULL[k];
+            if (!qObj) return "";
+            const meta = metaMap[k] || [];
+            const [yr, qno] = k.split("|");
+            const ansKey = meta[2] || "";
+            const picked = _pyqSheetState.answers[k] || "";
+            const revealThis = _pyqSheetState.showKeys || !!picked;
+            const stmts = qObj[1] || [];
+            const opts = [
+              { k: "A", l: "a", t: qObj[2] },
+              { k: "B", l: "b", t: qObj[3] },
+              { k: "C", l: "c", t: qObj[4] },
+              { k: "D", l: "d", t: qObj[5] },
+            ];
+            return `
+              <article class="p-4 rounded-xl bg-[var(--background)] border border-[var(--border)] space-y-3">
+                <div class="flex flex-wrap items-center justify-between gap-2">
+                  <div class="flex flex-wrap items-center gap-1.5 text-[11px]">
+                    <span class="font-mono font-bold text-[var(--muted-foreground)]">#${i + 1}</span>
+                    <span class="px-2 py-0.5 rounded-md font-mono font-semibold bg-[var(--card)] border border-[var(--border)]">${yr} · Q${qno}</span>
+                    ${meta[5] ? `<span class="px-2 py-0.5 rounded-md bg-[var(--card)] border border-[var(--border)] text-[var(--muted-foreground)]">${esc(meta[5])}</span>` : ""}
                   </div>
-                  <p class="font-medium leading-snug">${esc(m.text)}</p>
-                  ${a ? `
-                    <details class="rounded bg-[var(--card)] border border-[var(--border)] p-2 text-[11px]">
-                      <summary class="font-semibold text-[var(--primary)] cursor-pointer select-none">View UPSC Answer Points</summary>
-                      <div class="pt-1.5 mt-1.5 border-t border-[var(--border)] space-y-1 leading-relaxed">
-                        <div><strong>Intro:</strong> ${esc(a.intro)}</div>
-                        <ul class="list-disc pl-4 space-y-0.5">${(a.points||[]).map(pt => `<li>${esc(pt)}</li>`).join("")}</ul>
-                        <div><strong>Examples:</strong> <span class="text-[var(--muted-foreground)]">${esc(a.examples)}</span></div>
-                        <div><strong>Way Forward:</strong> ${esc(a.conclusion)}</div>
+                  ${revealThis && ansKey ? `<span class="px-2 py-0.5 rounded-md font-mono text-[11px] font-bold ${ansKey === 'DROPPED' ? 'bg-red-500/15 text-[var(--error)]' : (picked && picked !== ansKey ? 'bg-red-500/15 text-[var(--error)]' : 'bg-emerald-500/15 text-emerald-700 dark:text-emerald-300')}">${ansKey === 'DROPPED' ? 'DROPPED' : (picked ? (picked === ansKey ? '✓ Correct (' + ansKey + ')' : '✗ Key: ' + ansKey) : 'Key: ' + ansKey)}</span>` : ""}
+                </div>
+                <p class="text-[13px] sm:text-sm font-medium leading-relaxed text-[var(--foreground)]">${esc(qObj[0])}</p>
+                ${stmts.length ? `<div class="pl-3 border-l-2 border-[var(--primary)]/40 space-y-1 text-xs sm:text-[13px] leading-relaxed text-[var(--foreground)]">${stmts.map(s => `<p>${esc(s)}</p>`).join("")}</div>` : ""}
+                <div class="grid grid-cols-1 gap-1.5">
+                  ${opts.map(o => {
+                    const isKey = ansKey === o.k;
+                    const isPicked = picked === o.k;
+                    let cls = "border-[var(--border)] bg-[var(--card)] hover:border-[var(--primary)]";
+                    if (revealThis && isKey) cls = "border-emerald-500 bg-emerald-500/10 font-medium";
+                    else if (isPicked && !isKey) cls = "border-red-500 bg-red-500/10";
+                    return `
+                      <button type="button" data-sheet-opt="${esc(k)}" data-sheet-val="${o.k}" class="w-full text-left px-3 py-2 rounded-lg border text-xs sm:text-[13px] flex items-start gap-2.5 cursor-pointer transition ${cls}">
+                        <span class="font-mono font-semibold shrink-0 text-[var(--muted-foreground)]">(${o.l})</span>
+                        <span class="leading-snug">${esc(o.t)}</span>
+                      </button>
+                    `;
+                  }).join("")}
+                </div>
+              </article>
+            `;
+          }).join("")}
+        </div>
+      ` : `
+        <div class="flex flex-wrap items-center justify-between gap-2 pb-3 border-b border-[var(--border)]">
+          <span class="text-xs text-[var(--muted-foreground)]">Structured Mains prompts + UPSC Answer Blueprints</span>
+          <button type="button" id="pyq-sheet-expand-mains" class="px-2.5 py-1 rounded-lg border border-[var(--border)] bg-[var(--background)] hover:border-[var(--primary)] text-xs font-medium cursor-pointer transition">
+            ${_pyqSheetState.mainsExpandAll ? "Collapse All Blueprints" : "Expand All Blueprints"}
+          </button>
+        </div>
+
+        ${allYears.length > 1 ? `
+          <div class="flex flex-wrap gap-1 py-2">
+            <button type="button" data-sheet-yr="ALL" class="px-2 py-0.5 rounded-full text-[11px] border cursor-pointer ${yrFilter === 'ALL' ? 'bg-[var(--primary)] text-[var(--primary-foreground)] border-[var(--primary)]' : 'bg-[var(--background)] border-[var(--border)] text-[var(--muted-foreground)]'}">All yrs</button>
+            ${allYears.map(y => `<button type="button" data-sheet-yr="${y}" class="px-2 py-0.5 rounded-full text-[11px] font-mono border cursor-pointer ${yrFilter === y ? 'bg-[var(--primary)] text-[var(--primary-foreground)] border-[var(--primary)]' : 'bg-[var(--background)] border-[var(--border)] text-[var(--muted-foreground)]'}">${y}</button>`).join("")}
+          </div>
+        ` : ""}
+
+        <div class="space-y-3.5 pt-2">
+          ${mKeys.map((k, i) => {
+            const m = mainsMap[k];
+            if (!m) return "";
+            const a = m.answer;
+            return `
+              <article class="p-4 rounded-xl bg-[var(--background)] border border-[var(--border)] space-y-2.5">
+                <div class="flex flex-wrap items-center gap-1.5 text-[11px]">
+                  <span class="font-mono font-bold text-[var(--muted-foreground)]">#${i + 1}</span>
+                  <span class="px-2 py-0.5 rounded-md font-mono font-semibold bg-[var(--card)] border border-[var(--border)]">${esc(m.paper)} · ${m.year} · Q${esc(m.qno)}</span>
+                  <span class="px-2 py-0.5 rounded-md bg-[var(--card)] border border-[var(--border)]">${m.marks}m · ${m.words}w</span>
+                  <span class="px-2 py-0.5 rounded-md bg-[var(--card)] border border-[var(--border)] text-[var(--primary)] font-medium">${esc(m.subject)}</span>
+                </div>
+                <p class="text-[13px] sm:text-sm font-medium leading-relaxed text-[var(--foreground)]">${esc(m.text)}</p>
+                ${a ? `
+                  <details class="rounded-lg bg-[var(--card)] border border-[var(--border)] p-3 text-xs" ${_pyqSheetState.mainsExpandAll ? "open" : ""}>
+                    <summary class="font-semibold text-[var(--primary)] cursor-pointer select-none">UPSC Answer Points Blueprint</summary>
+                    <div class="pt-2.5 mt-2 border-t border-[var(--border)] space-y-2 leading-relaxed">
+                      <div><strong class="text-[var(--foreground)]">Intro:</strong> ${esc(a.intro)}</div>
+                      <div>
+                        <strong class="text-[var(--foreground)]">Core Points:</strong>
+                        <ul class="list-disc pl-4 mt-1 space-y-1">${(a.points || []).map(pt => `<li>${esc(pt)}</li>`).join("")}</ul>
                       </div>
-                    </details>
-                  ` : ""}
-                </div>
-              `;
-            }).join("")}
-          </div>
+                      <div><strong class="text-[var(--foreground)]">Value-Add / Examples:</strong> <span class="text-[var(--muted-foreground)]">${esc(a.examples)}</span></div>
+                      <div><strong class="text-[var(--foreground)]">Conclusion / Way Forward:</strong> ${esc(a.conclusion)}</div>
+                    </div>
+                  </details>
+                ` : ""}
+              </article>
+            `;
+          }).join("")}
         </div>
-      ` : "";
+      `;
 
-      const summaryLabel = defaultPrefer === "mains"
-        ? `Show Linked PYQs (${mKeys.length} Mains · ${pKeys.length} Prelims)`
-        : `Show Linked PYQs (${pKeys.length} Prelims · ${mKeys.length} Mains)`;
+      return `
+        <div id="pyq-sheet-backdrop" class="fixed inset-0 z-50 bg-black/50 backdrop-blur-[2px] flex justify-end">
+          <aside role="dialog" aria-modal="true" class="w-full max-w-2xl h-full bg-[var(--card)] border-l border-[var(--border)] shadow-2xl flex flex-col">
+            <!-- Sticky Top Header -->
+            <div class="px-4 sm:px-6 py-4 border-b border-[var(--border)] space-y-3 shrink-0">
+              <div class="flex items-start justify-between gap-3">
+                <div class="min-w-0 space-y-1">
+                  <div class="flex flex-wrap items-center gap-1.5 text-[11px]">
+                    <span class="px-2 py-0.5 rounded-full bg-[var(--background)] border border-[var(--border)] font-semibold">${esc(item.badge)}</span>
+                    <span class="font-mono text-[var(--muted-foreground)]">${idx + 1} / ${list.length}</span>
+                  </div>
+                  <h2 class="text-sm sm:text-base font-bold leading-snug text-[var(--foreground)]">${esc(item.title)}</h2>
+                </div>
+                <button type="button" id="pyq-sheet-close" class="shrink-0 w-8 h-8 rounded-lg border border-[var(--border)] bg-[var(--background)] hover:border-[var(--foreground)] flex items-center justify-center text-base cursor-pointer" title="Close (Esc)">×</button>
+              </div>
+              <!-- Clean Segmented Switcher -->
+              <div class="grid grid-cols-2 gap-1 p-1 rounded-xl bg-[var(--background)] border border-[var(--border)] text-xs font-medium">
+                <button type="button" data-sheet-tab="prelims" class="py-1.5 rounded-lg cursor-pointer transition ${activeTab === 'prelims' ? 'bg-[var(--primary)] text-[var(--primary-foreground)] shadow-sm' : 'text-[var(--muted-foreground)] hover:text-[var(--foreground)]'}">
+                  Prelims Practice (${pKeysAll.length})
+                </button>
+                <button type="button" data-sheet-tab="mains" class="py-1.5 rounded-lg cursor-pointer transition ${activeTab === 'mains' ? 'bg-[var(--primary)] text-[var(--primary-foreground)] shadow-sm' : 'text-[var(--muted-foreground)] hover:text-[var(--foreground)]'}">
+                  Mains PYQs (${mKeysAll.length})
+                </button>
+              </div>
+            </div>
 
-      return defaultPrefer === "mains" ? (mBlock + pBlock) : (pBlock + mBlock);
+            <!-- Single Smooth Scroll Body -->
+            <div class="flex-1 overflow-y-auto px-4 sm:px-6 py-4">
+              ${bodyHTML}
+            </div>
+
+            <!-- Sticky Bottom Navigation Footer -->
+            <div class="px-4 sm:px-6 py-3 border-t border-[var(--border)] bg-[var(--background)] flex items-center justify-between gap-2 shrink-0 text-xs">
+              <button type="button" id="pyq-sheet-prev" ${prevItem ? "" : "disabled"} class="px-3 py-1.5 rounded-lg border border-[var(--border)] bg-[var(--card)] hover:border-[var(--primary)] cursor-pointer disabled:opacity-40 disabled:cursor-not-allowed truncate max-w-[46%]">
+                ← ${prevItem ? "Prev Concept" : "Start"}
+              </button>
+              <button type="button" id="pyq-sheet-next" ${nextItem ? "" : "disabled"} class="px-3 py-1.5 rounded-lg border border-[var(--border)] bg-[var(--card)] hover:border-[var(--primary)] cursor-pointer disabled:opacity-40 disabled:cursor-not-allowed truncate max-w-[46%]">
+                ${nextItem ? "Next Concept" : "End"} →
+              </button>
+            </div>
+          </aside>
+        </div>
+      `;
+    }
+
+    function renderPyqSheet() {
+      const root = _ensurePyqSheetDOM();
+      root.innerHTML = renderPyqSheetHTML();
+      if (!_pyqSheetState.open) return;
+
+      const backdrop = document.getElementById("pyq-sheet-backdrop");
+      if (backdrop) backdrop.addEventListener("click", (e) => { if (e.target === backdrop) closePyqSheet(); });
+      const closeBtn = document.getElementById("pyq-sheet-close");
+      if (closeBtn) closeBtn.addEventListener("click", closePyqSheet);
+
+      root.querySelectorAll("[data-sheet-tab]").forEach(btn => {
+        btn.addEventListener("click", () => {
+          _pyqSheetState.tab = btn.dataset.sheetTab;
+          _pyqSheetState.yearFilter = "ALL";
+          renderPyqSheet();
+        });
+      });
+      root.querySelectorAll("[data-sheet-yr]").forEach(btn => {
+        btn.addEventListener("click", () => {
+          _pyqSheetState.yearFilter = btn.dataset.sheetYr;
+          renderPyqSheet();
+        });
+      });
+      const revBtn = document.getElementById("pyq-sheet-reveal");
+      if (revBtn) revBtn.addEventListener("click", () => { _pyqSheetState.showKeys = !_pyqSheetState.showKeys; renderPyqSheet(); });
+      const expBtn = document.getElementById("pyq-sheet-expand-mains");
+      if (expBtn) expBtn.addEventListener("click", () => { _pyqSheetState.mainsExpandAll = !_pyqSheetState.mainsExpandAll; renderPyqSheet(); });
+      const rstBtn = document.getElementById("pyq-sheet-reset");
+      if (rstBtn) rstBtn.addEventListener("click", () => {
+        const list = _getPyqSheetList(_pyqSheetState.scope);
+        const item = list.find(x => x.id === _pyqSheetState.id);
+        ((item && item.links && item.links.p) || []).forEach(k => delete _pyqSheetState.answers[k]);
+        _pyqSheetState.showKeys = false;
+        renderPyqSheet();
+      });
+      root.querySelectorAll("[data-sheet-opt]").forEach(btn => {
+        btn.addEventListener("click", () => {
+          _pyqSheetState.answers[btn.dataset.sheetOpt] = btn.dataset.sheetVal;
+          renderPyqSheet();
+        });
+      });
+      const list = _getPyqSheetList(_pyqSheetState.scope);
+      const idx = list.findIndex(x => x.id === _pyqSheetState.id);
+      const prevBtn = document.getElementById("pyq-sheet-prev");
+      if (prevBtn && idx > 0) prevBtn.addEventListener("click", () => openPyqSheet(_pyqSheetState.scope, list[idx - 1].id, _pyqSheetState.tab));
+      const nextBtn = document.getElementById("pyq-sheet-next");
+      if (nextBtn && idx < list.length - 1) nextBtn.addEventListener("click", () => openPyqSheet(_pyqSheetState.scope, list[idx + 1].id, _pyqSheetState.tab));
+    }
+
+    // Close panel on Esc key
+    if (document.addEventListener) {
+      document.addEventListener("keydown", (e) => {
+        if (e.key === "Escape" && _pyqSheetState.open) closePyqSheet();
+      });
     }
 
     function renderLinkedPyqDrawer(linksObj, defaultPrefer, scope, idStr) {
@@ -3829,17 +4039,17 @@
       const pCount = (linksObj.p || []).length;
       const mCount = (linksObj.m || []).length;
       if (!pCount && !mCount) return "";
-      const summaryLabel = defaultPrefer === "mains"
-        ? `Show Linked PYQs (${mCount} Mains · ${pCount} Prelims)`
-        : `Show Linked PYQs (${pCount} Prelims · ${mCount} Mains)`;
       return `
-        <details data-pyq-drawer="1" data-pyq-scope="${esc(scope)}" data-pyq-id="${esc(String(idStr))}" data-pyq-prefer="${esc(defaultPrefer)}" class="rounded-lg border border-[var(--primary)]/35 bg-[var(--card)] p-2.5 text-xs mt-2">
-          <summary class="font-semibold text-[var(--primary)] cursor-pointer select-none flex items-center justify-between gap-2">
-            <span>${summaryLabel}</span>
-            <span class="text-[10px] font-normal text-[var(--muted-foreground)]">Click to load & practice</span>
-          </summary>
-          <div data-pyq-body="1" class="pt-3 mt-2 border-t border-[var(--border)] space-y-4"></div>
-        </details>
+        <div class="pt-2.5 mt-1 border-t border-[var(--border)]/60 flex flex-wrap items-center justify-between gap-2">
+          <div class="flex items-center gap-1.5 text-[11px] text-[var(--muted-foreground)] font-mono">
+            <span>${pCount} Prelims</span>
+            <span>·</span>
+            <span>${mCount} Mains</span>
+          </div>
+          <button type="button" data-open-pyq-sheet="1" data-pyq-scope="${esc(scope)}" data-pyq-id="${esc(String(idStr))}" data-pyq-prefer="${esc(defaultPrefer)}" class="px-3 py-1.5 rounded-lg text-xs font-semibold bg-[var(--primary)]/10 text-[var(--primary)] border border-[var(--primary)]/30 hover:bg-[var(--primary)] hover:text-[var(--primary-foreground)] cursor-pointer transition">
+            Practice PYQs →
+          </button>
+        </div>
       `;
     }
 
@@ -3911,32 +4121,12 @@
         });
       });
 
-      // Lazy-load linked PYQs on click (keeps Concepts 40 & Mains Notes 30 instant!)
-      function _fillPyqDrawer(det) {
-        const body = det.querySelector('[data-pyq-body]');
-        if (!body) return;
-        const scope = det.dataset.pyqScope;
-        const id = det.dataset.pyqId;
-        const prefer = det.dataset.pyqPrefer || "prelims";
-        const links = scope === "concepts" ? CONCEPT_PYQ_LINKS[id]
-          : scope === "notes" ? MAINS_NOTE_PYQ_LINKS[id]
-          : MICROTHEME_PYQ_LINKS[id];
-        body.innerHTML = renderLinkedPyqDrawerInner(links, prefer);
-        body.querySelectorAll("[data-linked-toggle-keys]").forEach(btn => {
-          btn.addEventListener("click", (e) => {
-            e.preventDefault();
-            e.stopPropagation();
-            state.linkedShowKeys = !state.linkedShowKeys;
-            document.querySelectorAll("details[data-pyq-drawer][open]").forEach(openDet => _fillPyqDrawer(openDet));
-          });
-        });
-      }
-      document.querySelectorAll("details[data-pyq-drawer]").forEach(det => {
-        det.addEventListener("toggle", () => {
-          if (det.open) {
-            const body = det.querySelector('[data-pyq-body]');
-            if (body && !body.innerHTML) _fillPyqDrawer(det);
-          }
+      // Open distraction-free Slide-Over PYQ Practice Panel
+      document.querySelectorAll("[data-open-pyq-sheet]").forEach(btn => {
+        btn.addEventListener("click", (e) => {
+          e.preventDefault();
+          e.stopPropagation();
+          openPyqSheet(btn.dataset.pyqScope, btn.dataset.pyqId, btn.dataset.pyqPrefer || "prelims");
         });
       });
 
